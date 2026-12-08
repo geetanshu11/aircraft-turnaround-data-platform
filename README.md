@@ -1,34 +1,22 @@
 # Aircraft Turnaround & Disruption Intelligence
 
-A Python data pipeline that analyzes historical U.S. airline flight delays, cancellations, and inferred gaps between flights operated by the same aircraft.
+A data pipeline for analyzing US airline delays, cancellations and gaps between consecutive flights operated by the same aircraft. The January–March 2025 run processed 1,645,503 flight records.
 
-**Tools:** Python, DuckDB, Parquet, PostgreSQL, dbt/SQL, Docker, Streamlit. Airflow is optional.
+## Features
 
-## Results (January–March 2025)
+- Ingests and validates monthly flight data.
+- Stores data in Parquet, DuckDB and PostgreSQL.
+- Calculates delays, cancellations and inferred aircraft turnaround intervals.
+- Uses dbt for SQL models and data checks.
+- Displays results in Streamlit, with optional Airflow orchestration.
 
-| Measure | Result |
-|---|---:|
-| Reported flights processed | 1,645,503 |
-| On-time measured arrivals | 80.3% |
-| Canceled flights | 30,640 |
-| Eligible inferred aircraft intervals | 1,432,291 |
-| dbt data tests | 53 passed |
+## Tech stack
 
-![Live dashboard](docs/assets/dashboard-live-q1-2025.png)
+Python, SQL, DuckDB, PostgreSQL, Parquet, dbt, Airflow, Streamlit and Docker.
 
-Data: [U.S. BTS Reporting Carrier On-Time Performance](https://www.transtats.bts.gov/DL_SelectFields.aspx?QO_fu146_anzr=b0-gvzr&gnoyr_VQ=FGJ). This is historical data from qualifying reporting airlines, not all U.S. flights. An *inferred interval* is a gap between reported legs, **not** directly measured ground servicing time. See the [findings and limitations](docs/FINDINGS.md).
+## Run locally
 
-## What happens
-
-```text
-BTS flight ZIPs → Python validation → Parquet/DuckDB → PostgreSQL → dbt checks → dashboard
-```
-
-The same pipeline can run directly through Docker or through a nine-task Airflow DAG. The full January–March run was completed via Docker CLI; **Airflow was separately verified on the smaller demo**, not on the full-quarter run.
-
-## Run it locally (Windows)
-
-Requires [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with [WSL 2](https://learn.microsoft.com/windows/wsl/install) and Linux containers. Open Docker Desktop, then open PowerShell in this folder:
+Start Docker Desktop with WSL 2 and run in PowerShell:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
@@ -36,24 +24,18 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\run-demo.ps1
 ```
 
-Open <http://localhost:8501> and select **Demo** (58,357 flights from March 8–10, 2025). For the full three-month dataset, run:
+Open http://localhost:8501 and select Demo.
+
+For the full quarter:
 
 ```powershell
 docker compose --profile tools run --rm pipeline run --mode live --start 2025-01 --end 2025-03
 ```
 
-Select **Live** in the dashboard. For Airflow, run `.\scripts\setup.ps1 -Profile full` and visit <http://localhost:8080> (password is stored locally in `.env`; never publish it).
+Select Live in the dashboard. For Airflow setup and additional commands, see [operations](docs/OPERATIONS.md).
 
-To stop the running services *without erasing saved data*:
+## Data
 
-```powershell
-docker compose --profile full stop
-```
+[US Bureau of Transportation Statistics](https://www.transtats.bts.gov/DL_SelectFields.aspx?QO_fu146_anzr=b0-gvzr&gnoyr_VQ=FGJ). The dataset covers reporting airlines, not all US flights. Turnaround intervals are inferred from reported flights, not measured ground servicing times.
 
-To restart the basic services, use `docker compose up -d --wait`. For checks or troubleshooting, see [operations](docs/OPERATIONS.md). Do **not** use `docker compose down -v` unless you intend to erase project volumes.
-
-## Verification
-
-The full-quarter Docker run completed warehouse loading, 53 passing dbt tests and dashboard publication. A separate demo Airflow run completed 9/9 tasks. Local Python checks: 55 passed, 6 skipped. The included verification records do not establish a passing remote GitHub Actions run. See [local verification](docs/LOCAL_VERIFICATION.md).
-
-The earlier Colab implementation is under `notebooks/legacy/`. [Metric definitions](docs/METRICS.md), [data dictionary](docs/DATA_DICTIONARY.md), and [data/third-party notices](DATA_NOTICE.md) are included for reference.
+The full-quarter run used Docker CLI; Airflow was tested separately on the demo. See [findings](docs/FINDINGS.md), [verification](docs/LOCAL_VERIFICATION.md) and [data notices](DATA_NOTICE.md).
