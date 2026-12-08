@@ -10,6 +10,17 @@ A data pipeline for analyzing US airline delays, cancellations and gaps between 
 - Uses dbt for SQL models and data checks.
 - Displays results in Streamlit, with optional Airflow orchestration.
 
+## Results
+
+January–March 2025:
+
+- 1,645,503 flight records processed.
+- 80.3% of measured arrivals were on time.
+- 30,640 flights were canceled.
+- 1,432,291 eligible aircraft intervals identified.
+
+![Flight dashboard](docs/assets/dashboard-live-q1-2025.png)
+
 ## Tech stack
 
 Python, SQL, DuckDB, PostgreSQL, Parquet, dbt, Airflow, Streamlit and Docker.
